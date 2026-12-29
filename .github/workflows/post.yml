@@ -1,0 +1,59 @@
+# Publishes the reel Instagram is holding, at its time. Saving a new queue.json starts it: three jobs in a row can
+# wait up to about 16 hours. The timed starts are a backup, because GitHub skips some of them.
+name: Post
+on:
+  push:
+    branches: [main]
+    paths: [queue.json]
+  schedule:
+    - cron: "7 20,22 * * *"
+    - cron: "11,41 1 * * *"
+    - cron: "11 3,6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: post
+  cancel-in-progress: false
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node post.mjs
+        env:
+          IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
+  second:
+    needs: first
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node post.mjs
+        env:
+          IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
+  third:
+    needs: second
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: node post.mjs
+        env:
+          IG_PAGE_TOKEN: ${{ secrets.IG_PAGE_TOKEN }}
